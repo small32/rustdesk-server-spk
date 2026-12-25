@@ -34,14 +34,28 @@ if [ -f "${PUB_KEY}" ]; then
     PUBLIC_KEY=$(cat "${PUB_KEY}" | tr -d '\r\n' | html_escape)
 fi
 
-if [ "${ENCRYPTED_ONLY}" = "1" ] || [ -n "${KEY}" ]; then
-    if [ -n "${KEY}" ]; then
-        KEY_DESC="已启用自定义 KEY 校验（hbbs 与 hbbr 使用相同密钥）"
-    else
-        KEY_DESC="已启用密钥校验（首次启动时自动生成共享密钥对）"
+DERIVED_PUB=""
+if [ -n "${KEY}" ]; then
+    tmp_key=$(mktemp)
+    if printf '%s' "${KEY}" | base64 -d > "${tmp_key}" 2>/dev/null || \
+       printf '%s' "${KEY}" | base64 -D > "${tmp_key}" 2>/dev/null; then
+        if [ "$(wc -c < "${tmp_key}" | tr -d ' ')" -eq 64 ]; then
+            DERIVED_PUB=$(tail -c 32 "${tmp_key}" | base64 | tr -d '\r\n' | html_escape)
+        fi
     fi
+    rm -f "${tmp_key}"
+fi
+
+if [ -n "${KEY}" ]; then
+    CLIENT_KEY=$(printf '%s' "${KEY}" | html_escape)
+    KEY_DESC="已启用安装时填入的自定义 KEY（hbbs 与 hbbr 使用相同密钥）"
 else
-    KEY_DESC="开源默认模式：hbbs 自动生成密钥，hbbr 不校验密钥"
+    CLIENT_KEY="${PUBLIC_KEY}"
+    if [ "${ENCRYPTED_ONLY}" = "1" ]; then
+        KEY_DESC="已启用密钥校验（首次启动时自动生成共享密钥对）"
+    else
+        KEY_DESC="开源默认模式：hbbs 自动生成密钥，hbbr 不校验密钥"
+    fi
 fi
 
 CLIENT_ID="${DOMAIN:-NAS_IP}"
@@ -86,8 +100,15 @@ h1 { text-align:center; font-size:18px; margin:0 0 14px; color:#21415b; }
   <div class="row"><span class="label">ID 服务器</span><span class="value">${CLIENT_ID}</span></div>
   <div class="row"><span class="label">中继服务器</span><span class="value">${CLIENT_RELAY}</span></div>
   <div class="row"><span class="label">API 服务器</span><span class="value">留空（开源版不需要）</span></div>
-  <div class="row"><span class="label">Key</span><span class="value">${PUBLIC_KEY:-等待 hbbs 首次启动生成}</span></div>
+  <div class="row"><span class="label">Key</span><span class="value">${CLIENT_KEY:-等待 hbbs 首次启动生成}</span></div>
   <p class="note">把上面四项填入 RustDesk 客户端「设置 → 网络 → ID/中继服务器」，保存后重启客户端。Key 填的是公钥，不是私钥。</p>
+EOF
+if [ -n "${DERIVED_PUB}" ]; then
+    cat >> "${OUT}" <<EOF
+  <p class="note">安装时填入的是 64 字节私钥，客户端请填派生公钥：<span class="value">${DERIVED_PUB}</span></p>
+EOF
+fi
+cat >> "${OUT}" <<EOF
 </div>
 
 <div class="grid">
