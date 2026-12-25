@@ -3,43 +3,35 @@
     "step_title": "RustDesk Server Configuration",
     "items": [
       {
-        "desc": "hbbs also listens on PORT-1 (NAT test) and PORT+2 (WebSocket); hbbr also listens on PORT+2. Web management UI listens on TCP 21120; its password is shown after install and stored in /var/packages/rustdesk-server/var/webui.token. Open TCP 21115-21120 and UDP 21116 in the DSM firewall if you use the default ports."
+        "desc": "Only the essential settings are required. hbbs also uses PORT-1 (NAT test) and PORT+2 (WebSocket); hbbr also uses PORT+2. Open TCP 21115, TCP+UDP 21116 and TCP 21117 in the DSM firewall. After install, open RustDesk Server from the DSM main menu to view the public key and client settings."
+      },
+      {
+        "type": "textfield",
+        "desc": "ID server address advertised to clients (optional; leave empty to enter the NAS address in each client)",
+        "subitems": [
+          {"key": "pkgwizard_domain", "desc": "Domain or IP", "defaultValue": ""}
+        ]
       },
       {
         "type": "textfield",
         "desc": "Service ports",
         "subitems": [
-          {"key": "pkgwizard_hbbs_port", "desc": "hbbs port", "defaultValue": "21116"},
-          {"key": "pkgwizard_hbbr_port", "desc": "hbbr port", "defaultValue": "21117"}
-        ]
-      },
-      {
-        "type": "textfield",
-        "desc": "Network",
-        "subitems": [
-          {"key": "pkgwizard_bind", "desc": "Bind IP (optional, empty for all interfaces)", "defaultValue": ""},
-          {"key": "pkgwizard_relay", "desc": "Relay servers advertised to clients (optional, host or host:port)", "defaultValue": ""}
-        ]
-      },
-      {
-        "type": "textfield",
-        "desc": "Logging",
-        "subitems": [
-          {"key": "pkgwizard_rust_log", "desc": "RUST_LOG (error/warn/info/debug/trace)", "defaultValue": "info"}
+          {"key": "pkgwizard_hbbs_port", "desc": "ID registration port", "defaultValue": "21116"},
+          {"key": "pkgwizard_hbbr_port", "desc": "Relay port", "defaultValue": "21117"}
         ]
       },
       {
         "type": "singleselect",
-        "desc": "Require the same key on hbbs and hbbr",
+        "desc": "Use a custom KEY for both hbbs and hbbr",
         "subitems": [
-          {"key": "pkgwizard_encrypted_only", "desc": "Enable key validation (recommended)", "defaultValue": false}
+          {"key": "pkgwizard_use_key", "desc": "Enable custom KEY", "defaultValue": false}
         ]
       },
       {
-        "type": "singleselect",
-        "desc": "Force all sessions through the relay",
+        "type": "textfield",
+        "desc": "KEY (leave empty to auto-generate and share a key pair)",
         "subitems": [
-          {"key": "pkgwizard_always_use_relay", "desc": "Always use relay", "defaultValue": false}
+          {"key": "pkgwizard_key", "desc": "Public key or base64 secret key", "defaultValue": ""}
         ]
       }
     ]

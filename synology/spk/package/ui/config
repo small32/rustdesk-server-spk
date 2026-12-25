@@ -1,0 +1,13 @@
+{
+	".url": {
+		"SYNO.SDS.RustDeskServer.Application": {
+			"type": "url",
+			"title": "RustDesk Server",
+			"desc": "查看自建 RustDesk Server 配置与公钥",
+			"icon": "images/icon_{0}.png",
+			"url": "/webman/3rdparty/rustdesk-server/status.html",
+			"urlTarget": "_blank",
+			"allUsers": false
+		}
+	}
+}

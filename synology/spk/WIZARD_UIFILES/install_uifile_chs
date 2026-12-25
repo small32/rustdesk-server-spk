@@ -3,43 +3,35 @@
     "step_title": "RustDesk Server 安装配置",
     "items": [
       {
-        "desc": "hbbs 还会监听 PORT-1（NAT 测试）和 PORT+2（WebSocket），hbbr 还会监听 PORT+2。Web 管理界面监听 TCP 21120，安装完成页会显示管理密码，也可通过 /var/packages/rustdesk-server/var/webui.token 查看。使用默认端口时请在 DSM 防火墙放行 TCP 21115-21120 与 UDP 21116。"
+        "desc": "仅需填写必备设置。hbbs 还会使用 PORT-1（NAT 测试）和 PORT+2（WebSocket），hbbr 还会使用 PORT+2。请在 DSM 防火墙放行 TCP 21115、TCP+UDP 21116 和 TCP 21117。安装后从 DSM 主菜单打开 RustDesk Server 可查看公钥与客户端填写参数。"
+      },
+      {
+        "type": "textfield",
+        "desc": "下发给客户端的 ID 服务器地址（可选，留空则客户端自行填写 NAS 地址）",
+        "subitems": [
+          {"key": "pkgwizard_domain", "desc": "域名或 IP 地址", "defaultValue": ""}
+        ]
       },
       {
         "type": "textfield",
         "desc": "服务端口",
         "subitems": [
-          {"key": "pkgwizard_hbbs_port", "desc": "hbbs 端口", "defaultValue": "21116"},
-          {"key": "pkgwizard_hbbr_port", "desc": "hbbr 端口", "defaultValue": "21117"}
-        ]
-      },
-      {
-        "type": "textfield",
-        "desc": "网络设置",
-        "subitems": [
-          {"key": "pkgwizard_bind", "desc": "绑定 IP（可选，留空监听所有网卡）", "defaultValue": ""},
-          {"key": "pkgwizard_relay", "desc": "下发给客户端的中继地址（可选，host 或 host:port）", "defaultValue": ""}
-        ]
-      },
-      {
-        "type": "textfield",
-        "desc": "日志",
-        "subitems": [
-          {"key": "pkgwizard_rust_log", "desc": "RUST_LOG（error/warn/info/debug/trace）", "defaultValue": "info"}
+          {"key": "pkgwizard_hbbs_port", "desc": "ID 注册服务端口", "defaultValue": "21116"},
+          {"key": "pkgwizard_hbbr_port", "desc": "中继服务端口", "defaultValue": "21117"}
         ]
       },
       {
         "type": "singleselect",
-        "desc": "hbbs 与 hbbr 使用相同密钥校验",
+        "desc": "hbbs 与 hbbr 使用相同的自定义 KEY",
         "subitems": [
-          {"key": "pkgwizard_encrypted_only", "desc": "启用密钥校验（推荐）", "defaultValue": false}
+          {"key": "pkgwizard_use_key", "desc": "启用自定义 KEY", "defaultValue": false}
         ]
       },
       {
-        "type": "singleselect",
-        "desc": "强制所有连接经过中继",
+        "type": "textfield",
+        "desc": "KEY（留空则自动生成并共享密钥对）",
         "subitems": [
-          {"key": "pkgwizard_always_use_relay", "desc": "始终使用中继", "defaultValue": false}
+          {"key": "pkgwizard_key", "desc": "公钥或 base64 私钥", "defaultValue": ""}
         ]
       }
     ]

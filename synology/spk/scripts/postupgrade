@@ -3,6 +3,7 @@ set -e
 
 PKG_NAME="${SYNOPKG_PKGNAME:-rustdesk-server}"
 PKG_VAR="${SYNOPKG_PKGVAR:-/var/packages/${PKG_NAME}/var}"
+PKG_DEST="${SYNOPKG_PKGDEST:-/var/packages/${PKG_NAME}/target}"
 CONF="${PKG_VAR}/rustdesk-server.conf"
 
 mkdir -p "${PKG_VAR}/log" "${PKG_VAR}/run"
@@ -14,21 +15,12 @@ if [ ! -f "${CONF}" ]; then
 DOMAIN=
 HBBS_PORT=21116
 HBBR_PORT=21117
-BIND=
 ENCRYPTED_ONLY=0
 KEY=
-ALWAYS_USE_RELAY=N
-RUST_LOG=info
-WEBUI_PORT=21120
 EOF
     chmod 640 "${CONF}"
 fi
 
-TOKEN_FILE="${PKG_VAR}/webui.token"
-if [ ! -f "${TOKEN_FILE}" ]; then
-    head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > "${TOKEN_FILE}"
-    printf '\n' >> "${TOKEN_FILE}"
-    chmod 600 "${TOKEN_FILE}"
-fi
+PKG_VAR="${PKG_VAR}" PKG_DEST="${PKG_DEST}" "${PKG_DEST}/bin/render-ui.sh" || true
 
 exit 0

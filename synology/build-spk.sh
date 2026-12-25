@@ -13,9 +13,9 @@ mkdir -p "${CACHE}/releases/${VERSION}" "${DIST}"
 
 for arch in ${ARCHS}; do
     case "${arch}" in
-        x86_64) upstream=amd64; go_arch=amd64; go_arm="" ;;
-        armv8)  upstream=arm64v8; go_arch=arm64; go_arm="" ;;
-        armv7)  upstream=armv7; go_arch=arm; go_arm=7 ;;
+        x86_64) upstream=amd64 ;;
+        armv8)  upstream=arm64v8 ;;
+        armv7)  upstream=armv7 ;;
         *) echo "Unsupported architecture: ${arch}" >&2; exit 1 ;;
     esac
 
@@ -48,20 +48,12 @@ for arch in ${ARCHS}; do
         [ -f "${src_bin}" ] || { echo "Missing ${bin} in ${zip_name}" >&2; exit 1; }
         cp "${src_bin}" "${payload_dir}/bin/"
     done
-    cp "${ROOT}/synology/spk/package/bin/supervise.sh" "${payload_dir}/bin/"
-    (
-        cd "${ROOT}/synology/webui"
-        if [ -n "${go_arm}" ]; then
-            CGO_ENABLED=0 GOOS=linux GOARCH="${go_arch}" GOARM="${go_arm}" \
-                go build -trimpath -ldflags="-s -w" -o "${payload_dir}/bin/webui" .
-        else
-            CGO_ENABLED=0 GOOS=linux GOARCH="${go_arch}" \
-                go build -trimpath -ldflags="-s -w" -o "${payload_dir}/bin/webui" .
-        fi
-    )
+    cp "${ROOT}/synology/spk/package/bin/supervise.sh" "${ROOT}/synology/spk/package/bin/render-ui.sh" "${payload_dir}/bin/"
     chmod 0755 "${payload_dir}/bin/"*
+    cp -R "${ROOT}/synology/spk/package/ui" "${payload_dir}/ui"
+    chmod 0644 "${payload_dir}/ui/config" "${payload_dir}/ui/images/"*
 
-    tar -czf "${stage_dir}/package.tgz" -C "${payload_dir}" bin
+    tar -czf "${stage_dir}/package.tgz" -C "${payload_dir}" bin ui
 
     cp "${ROOT}/synology/spk/scripts/"* "${stage_dir}/scripts/"
     chmod 0755 "${stage_dir}/scripts/"*

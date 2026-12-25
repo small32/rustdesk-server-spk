@@ -3,6 +3,7 @@ set -e
 
 PKG_NAME="${SYNOPKG_PKGNAME:-rustdesk-server}"
 PKG_VAR="${SYNOPKG_PKGVAR:-/var/packages/${PKG_NAME}/var}"
+PKG_DEST="${SYNOPKG_PKGDEST:-/var/packages/${PKG_NAME}/target}"
 CONF="${PKG_VAR}/rustdesk-server.conf"
 
 valid_port() {
@@ -29,11 +30,18 @@ bool_to_flag() {
 
 HBBS_PORT=$(port_or_default "${pkgwizard_hbbs_port:-}" 21116)
 HBBR_PORT=$(port_or_default "${pkgwizard_hbbr_port:-}" 21117)
-BIND="${pkgwizard_bind:-}"
-DOMAIN="${pkgwizard_relay:-}"
-RUST_LOG="${pkgwizard_rust_log:-info}"
-ENCRYPTED_ONLY=$(bool_to_flag "${pkgwizard_encrypted_only:-false}" 1 0)
-ALWAYS_USE_RELAY=$(bool_to_flag "${pkgwizard_always_use_relay:-false}" Y N)
+DOMAIN="${pkgwizard_domain:-}"
+KEY="${pkgwizard_key:-}"
+ENCRYPTED_ONLY=$(bool_to_flag "${pkgwizard_use_key:-false}" 1 0)
+
+case "${DOMAIN}" in
+    ''|[A-Za-z0-9._:-]*) ;;
+    *) echo "Invalid domain or IP" >&2; exit 1 ;;
+esac
+case "${KEY}" in
+    ''|[A-Za-z0-9+/=_-]*) ;;
+    *) echo "Invalid KEY" >&2; exit 1 ;;
+esac
 
 mkdir -p "${PKG_VAR}/log" "${PKG_VAR}/run"
 chmod 750 "${PKG_VAR}" "${PKG_VAR}/log" "${PKG_VAR}/run"
@@ -44,28 +52,16 @@ if [ ! -f "${CONF}" ]; then
 DOMAIN=${DOMAIN}
 HBBS_PORT=${HBBS_PORT}
 HBBR_PORT=${HBBR_PORT}
-BIND=${BIND}
 ENCRYPTED_ONLY=${ENCRYPTED_ONLY}
-KEY=
-ALWAYS_USE_RELAY=${ALWAYS_USE_RELAY}
-RUST_LOG=${RUST_LOG}
-WEBUI_PORT=21120
+KEY=${KEY}
 EOF
     chmod 640 "${CONF}"
 fi
 
-TOKEN_FILE="${PKG_VAR}/webui.token"
-if [ ! -f "${TOKEN_FILE}" ]; then
-    head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > "${TOKEN_FILE}"
-    printf '\n' >> "${TOKEN_FILE}"
-    chmod 600 "${TOKEN_FILE}"
+if [ -n "${SYNOPKG_TEMP_LOGFILE:-}" ] && [ -f "${PKG_VAR}/id_ed25519.pub" ]; then
+    printf 'RustDesk public key: %s\n' "$(cat "${PKG_VAR}/id_ed25519.pub")" >> "${SYNOPKG_TEMP_LOGFILE}"
 fi
 
-if [ -n "${SYNOPKG_TEMP_LOGFILE:-}" ]; then
-    printf 'RustDesk Server Web UI: http://<NAS_IP>:21120  password: %s\n' "$(cat "${TOKEN_FILE}")" >> "${SYNOPKG_TEMP_LOGFILE}"
-    if [ -f "${PKG_VAR}/id_ed25519.pub" ]; then
-        printf 'RustDesk public key: %s\n' "$(cat "${PKG_VAR}/id_ed25519.pub")" >> "${SYNOPKG_TEMP_LOGFILE}"
-    fi
-fi
+PKG_VAR="${PKG_VAR}" PKG_DEST="${PKG_DEST}" "${PKG_DEST}/bin/render-ui.sh" || true
 
 exit 0

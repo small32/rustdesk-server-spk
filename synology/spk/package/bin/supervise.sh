@@ -9,7 +9,6 @@ SUPERVISE_LOG="${LOG_DIR}/supervise.log"
 
 HBBS_PID=""
 HBBR_PID=""
-WEBUI_PID=""
 
 log_line() {
     printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >> "${SUPERVISE_LOG}"
@@ -98,22 +97,19 @@ start_hbbr() {
     log_line "started hbbr (pid ${HBBR_PID})"
 }
 
-start_webui() {
-    "${PKG_BIN}/webui" >> "${LOG_DIR}/webui.log" 2>&1 &
-    WEBUI_PID=$!
-    log_line "started webui (pid ${WEBUI_PID})"
+refresh_status() {
+    "${PKG_BIN}/render-ui.sh" >> "${SUPERVISE_LOG}" 2>&1 || true
 }
 
 stop_children() {
-    for pid in "${HBBS_PID}" "${HBBR_PID}" "${WEBUI_PID}"; do
+    for pid in "${HBBS_PID}" "${HBBR_PID}"; do
         [ -n "${pid}" ] && kill -TERM "${pid}" 2>/dev/null || true
     done
-    for pid in "${HBBS_PID}" "${HBBR_PID}" "${WEBUI_PID}"; do
+    for pid in "${HBBS_PID}" "${HBBR_PID}"; do
         [ -n "${pid}" ] && wait "${pid}" 2>/dev/null || true
     done
     HBBS_PID=""
     HBBR_PID=""
-    WEBUI_PID=""
 }
 
 cleanup() {
@@ -130,7 +126,7 @@ reload() {
     apply_defaults || return 0
     start_hbbs
     start_hbbr
-    start_webui
+    refresh_status
 }
 
 trap cleanup TERM INT
@@ -142,23 +138,24 @@ apply_defaults || exit 1
 
 start_hbbs
 start_hbbr
-start_webui
+refresh_status
+NEED_REFRESH=1
 
 while :; do
     sleep 2
+    if [ "${NEED_REFRESH}" = "1" ]; then
+        NEED_REFRESH=0
+        refresh_status
+    fi
     if ! kill -0 "${HBBS_PID}" 2>/dev/null; then
         wait "${HBBS_PID}" 2>/dev/null || true
         log_line "hbbs exited, restarting"
         start_hbbs
+        refresh_status
     fi
     if ! kill -0 "${HBBR_PID}" 2>/dev/null; then
         wait "${HBBR_PID}" 2>/dev/null || true
         log_line "hbbr exited, restarting"
         start_hbbr
-    fi
-    if ! kill -0 "${WEBUI_PID}" 2>/dev/null; then
-        wait "${WEBUI_PID}" 2>/dev/null || true
-        log_line "webui exited, restarting"
-        start_webui
     fi
 done
