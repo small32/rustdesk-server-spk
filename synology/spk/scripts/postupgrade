@@ -6,8 +6,8 @@ PKG_VAR="${SYNOPKG_PKGVAR:-/var/packages/${PKG_NAME}/var}"
 PKG_DEST="${SYNOPKG_PKGDEST:-/var/packages/${PKG_NAME}/target}"
 CONF="${PKG_VAR}/rustdesk-server.conf"
 
-mkdir -p "${PKG_VAR}/log" "${PKG_VAR}/run"
-chmod 750 "${PKG_VAR}" "${PKG_VAR}/log" "${PKG_VAR}/run"
+mkdir -p "${PKG_VAR}/log" "${PKG_VAR}/run" || exit 1
+chmod 750 "${PKG_VAR}/log" "${PKG_VAR}/run" 2>/dev/null || true
 
 if [ ! -f "${CONF}" ]; then
     cat > "${CONF}" <<'EOF'
@@ -18,7 +18,7 @@ HBBR_PORT=21117
 ENCRYPTED_ONLY=0
 KEY=
 EOF
-    chmod 640 "${CONF}"
+    chmod 640 "${CONF}" 2>/dev/null || true
 fi
 
 PKG_VAR="${PKG_VAR}" PKG_DEST="${PKG_DEST}" "${PKG_DEST}/bin/render-ui.sh" || true

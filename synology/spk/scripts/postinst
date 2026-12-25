@@ -43,8 +43,8 @@ case "${KEY}" in
     *) echo "Invalid KEY" >&2; exit 1 ;;
 esac
 
-mkdir -p "${PKG_VAR}/log" "${PKG_VAR}/run"
-chmod 750 "${PKG_VAR}" "${PKG_VAR}/log" "${PKG_VAR}/run"
+mkdir -p "${PKG_VAR}/log" "${PKG_VAR}/run" || exit 1
+chmod 750 "${PKG_VAR}/log" "${PKG_VAR}/run" 2>/dev/null || true
 
 if [ ! -f "${CONF}" ]; then
     cat > "${CONF}" <<EOF
@@ -55,7 +55,7 @@ HBBR_PORT=${HBBR_PORT}
 ENCRYPTED_ONLY=${ENCRYPTED_ONLY}
 KEY=${KEY}
 EOF
-    chmod 640 "${CONF}"
+    chmod 640 "${CONF}" 2>/dev/null || true
 fi
 
 if [ -n "${SYNOPKG_TEMP_LOGFILE:-}" ] && [ -f "${PKG_VAR}/id_ed25519.pub" ]; then
@@ -63,5 +63,10 @@ if [ -n "${SYNOPKG_TEMP_LOGFILE:-}" ] && [ -f "${PKG_VAR}/id_ed25519.pub" ]; the
 fi
 
 PKG_VAR="${PKG_VAR}" PKG_DEST="${PKG_DEST}" "${PKG_DEST}/bin/render-ui.sh" || true
+
+if [ -n "${SYNOPKG_TEMP_LOGFILE:-}" ]; then
+    printf 'postinst: PKG_VAR=%s PKG_DEST=%s HBBS_PORT=%s HBBR_PORT=%s\n' \
+        "${PKG_VAR}" "${PKG_DEST}" "${HBBS_PORT}" "${HBBR_PORT}" >> "${SYNOPKG_TEMP_LOGFILE}"
+fi
 
 exit 0
