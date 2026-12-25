@@ -1,0 +1,62 @@
+#!/bin/sh
+set -e
+
+PKG_NAME="${SYNOPKG_PKGNAME:-rustdesk-server}"
+PKG_VAR="/var/packages/${PKG_NAME}/var"
+CONF="${PKG_VAR}/rustdesk-server.conf"
+
+valid_port() {
+    case "$1" in
+        ''|*[!0-9]*) return 1 ;;
+    esac
+    [ "$1" -ge 1 ] && [ "$1" -le 65535 ]
+}
+
+port_or_default() {
+    if valid_port "$1"; then
+        printf '%s\n' "$1"
+    else
+        printf '%s\n' "$2"
+    fi
+}
+
+bool_to_flag() {
+    case "$1" in
+        true|TRUE|True|1|yes|Y|y) printf '%s\n' "$2" ;;
+        *) printf '%s\n' "$3" ;;
+    esac
+}
+
+HBBS_PORT=$(port_or_default "${pkgwizard_hbbs_port:-}" 21116)
+HBBR_PORT=$(port_or_default "${pkgwizard_hbbr_port:-}" 21117)
+BIND="${pkgwizard_bind:-}"
+RELAY_SERVERS="${pkgwizard_relay:-}"
+RUST_LOG="${pkgwizard_rust_log:-info}"
+ENCRYPTED_ONLY=$(bool_to_flag "${pkgwizard_encrypted_only:-false}" 1 0)
+ALWAYS_USE_RELAY=$(bool_to_flag "${pkgwizard_always_use_relay:-false}" Y N)
+
+mkdir -p "${PKG_VAR}/log" "${PKG_VAR}/run"
+chown -R "${PKG_NAME}:${PKG_NAME}" "${PKG_VAR}"
+chmod 750 "${PKG_VAR}" "${PKG_VAR}/log" "${PKG_VAR}/run"
+
+if [ ! -f "${CONF}" ]; then
+    cat > "${CONF}" <<EOF
+# RustDesk Server configuration (key=value, no quotes)
+HBBS_PORT=${HBBS_PORT}
+HBBR_PORT=${HBBR_PORT}
+BIND=${BIND}
+RELAY_SERVERS=${RELAY_SERVERS}
+ENCRYPTED_ONLY=${ENCRYPTED_ONLY}
+KEY=
+ALWAYS_USE_RELAY=${ALWAYS_USE_RELAY}
+RUST_LOG=${RUST_LOG}
+EOF
+    chown "${PKG_NAME}:${PKG_NAME}" "${CONF}"
+    chmod 640 "${CONF}"
+fi
+
+if [ -n "${SYNOPKG_TEMP_LOGFILE:-}" ] && [ -f "${PKG_VAR}/id_ed25519.pub" ]; then
+    printf 'RustDesk public key: %s\n' "$(cat "${PKG_VAR}/id_ed25519.pub")" >> "${SYNOPKG_TEMP_LOGFILE}"
+fi
+
+exit 0

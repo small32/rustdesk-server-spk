@@ -1,0 +1,24 @@
+{
+  "defaults": {
+    "run-as": "package"
+  },
+  "username": "rustdesk-server",
+  "groupname": "rustdesk-server",
+  "ctrl-script": [
+    {"action": "preinst", "run-as": "root"},
+    {"action": "postinst", "run-as": "root"},
+    {"action": "preuninst", "run-as": "root"},
+    {"action": "postuninst", "run-as": "root"},
+    {"action": "preupgrade", "run-as": "root"},
+    {"action": "postupgrade", "run-as": "root"},
+    {"action": "start", "run-as": "package"},
+    {"action": "stop", "run-as": "package"},
+    {"action": "status", "run-as": "package"}
+  ],
+  "tool": [
+    {"relpath": "bin/hbbs", "user": "package", "group": "package", "permission": "0755"},
+    {"relpath": "bin/hbbr", "user": "package", "group": "package", "permission": "0755"},
+    {"relpath": "bin/rustdesk-utils", "user": "package", "group": "package", "permission": "0755"},
+    {"relpath": "bin/supervise.sh", "user": "package", "group": "package", "permission": "0755"}
+  ]
+}

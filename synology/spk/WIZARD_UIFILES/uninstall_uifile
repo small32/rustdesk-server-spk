@@ -1,0 +1,14 @@
+[
+  {
+    "step_title": "Uninstall RustDesk Server",
+    "items": [
+      {
+        "type": "singleselect",
+        "desc": "Remove persisted data (database, keys, logs, configuration)?",
+        "subitems": [
+          {"key": "pkgwizard_remove_data", "desc": "Delete all package data", "defaultValue": false}
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,28 @@
+#!/bin/sh
+set -e
+
+PKG_NAME="${SYNOPKG_PKGNAME:-rustdesk-server}"
+PKG_VAR="/var/packages/${PKG_NAME}/var"
+CONF="${PKG_VAR}/rustdesk-server.conf"
+
+mkdir -p "${PKG_VAR}/log" "${PKG_VAR}/run"
+chown -R "${PKG_NAME}:${PKG_NAME}" "${PKG_VAR}"
+chmod 750 "${PKG_VAR}" "${PKG_VAR}/log" "${PKG_VAR}/run"
+
+if [ ! -f "${CONF}" ]; then
+    cat > "${CONF}" <<'EOF'
+# RustDesk Server configuration (key=value, no quotes)
+HBBS_PORT=21116
+HBBR_PORT=21117
+BIND=
+RELAY_SERVERS=
+ENCRYPTED_ONLY=0
+KEY=
+ALWAYS_USE_RELAY=N
+RUST_LOG=info
+EOF
+    chown "${PKG_NAME}:${PKG_NAME}" "${CONF}"
+    chmod 640 "${CONF}"
+fi
+
+exit 0

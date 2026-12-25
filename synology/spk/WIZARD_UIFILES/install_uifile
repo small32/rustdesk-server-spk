@@ -1,0 +1,47 @@
+[
+  {
+    "step_title": "RustDesk Server Configuration",
+    "items": [
+      {
+        "desc": "hbbs also listens on PORT-1 (NAT test) and PORT+2 (WebSocket); hbbr also listens on PORT+2. Open TCP 21115-21119 and UDP 21116 in the DSM firewall if you use the default ports."
+      },
+      {
+        "type": "textfield",
+        "desc": "Service ports",
+        "subitems": [
+          {"key": "pkgwizard_hbbs_port", "desc": "hbbs port", "defaultValue": "21116"},
+          {"key": "pkgwizard_hbbr_port", "desc": "hbbr port", "defaultValue": "21117"}
+        ]
+      },
+      {
+        "type": "textfield",
+        "desc": "Network",
+        "subitems": [
+          {"key": "pkgwizard_bind", "desc": "Bind IP (optional, empty for all interfaces)", "defaultValue": ""},
+          {"key": "pkgwizard_relay", "desc": "Relay servers advertised to clients (optional, host or host:port)", "defaultValue": ""}
+        ]
+      },
+      {
+        "type": "textfield",
+        "desc": "Logging",
+        "subitems": [
+          {"key": "pkgwizard_rust_log", "desc": "RUST_LOG (error/warn/info/debug/trace)", "defaultValue": "info"}
+        ]
+      },
+      {
+        "type": "singleselect",
+        "desc": "Require the same key on hbbs and hbbr",
+        "subitems": [
+          {"key": "pkgwizard_encrypted_only", "desc": "Enable key validation (recommended)", "defaultValue": false}
+        ]
+      },
+      {
+        "type": "singleselect",
+        "desc": "Force all sessions through the relay",
+        "subitems": [
+          {"key": "pkgwizard_always_use_relay", "desc": "Always use relay", "defaultValue": false}
+        ]
+      }
+    ]
+  }
+]

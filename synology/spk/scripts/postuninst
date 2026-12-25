@@ -1,0 +1,16 @@
+#!/bin/sh
+set -e
+
+PKG_NAME="${SYNOPKG_PKGNAME:-rustdesk-server}"
+PKG_VAR="/var/packages/${PKG_NAME}/var"
+
+if [ "${SYNOPKG_PKG_STATUS:-}" = "UNINSTALL" ]; then
+    case "${pkgwizard_remove_data:-false}" in
+        true|TRUE|True|1|yes|Y|y)
+            [ "${PKG_NAME}" = "rustdesk-server" ] || exit 1
+            rm -rf "${PKG_VAR}"
+            ;;
+    esac
+fi
+
+exit 0

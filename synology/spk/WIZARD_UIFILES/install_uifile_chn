@@ -1,0 +1,47 @@
+[
+  {
+    "step_title": "RustDesk Server 安装配置",
+    "items": [
+      {
+        "desc": "hbbs 还会监听 PORT-1（NAT 测试）和 PORT+2（WebSocket），hbbr 还会监听 PORT+2。使用默认端口时请在 DSM 防火墙放行 TCP 21115-21119 与 UDP 21116。"
+      },
+      {
+        "type": "textfield",
+        "desc": "服务端口",
+        "subitems": [
+          {"key": "pkgwizard_hbbs_port", "desc": "hbbs 端口", "defaultValue": "21116"},
+          {"key": "pkgwizard_hbbr_port", "desc": "hbbr 端口", "defaultValue": "21117"}
+        ]
+      },
+      {
+        "type": "textfield",
+        "desc": "网络设置",
+        "subitems": [
+          {"key": "pkgwizard_bind", "desc": "绑定 IP（可选，留空监听所有网卡）", "defaultValue": ""},
+          {"key": "pkgwizard_relay", "desc": "下发给客户端的中继地址（可选，host 或 host:port）", "defaultValue": ""}
+        ]
+      },
+      {
+        "type": "textfield",
+        "desc": "日志",
+        "subitems": [
+          {"key": "pkgwizard_rust_log", "desc": "RUST_LOG（error/warn/info/debug/trace）", "defaultValue": "info"}
+        ]
+      },
+      {
+        "type": "singleselect",
+        "desc": "hbbs 与 hbbr 使用相同密钥校验",
+        "subitems": [
+          {"key": "pkgwizard_encrypted_only", "desc": "启用密钥校验（推荐）", "defaultValue": false}
+        ]
+      },
+      {
+        "type": "singleselect",
+        "desc": "强制所有连接经过中继",
+        "subitems": [
+          {"key": "pkgwizard_always_use_relay", "desc": "始终使用中继", "defaultValue": false}
+        ]
+      }
+    ]
+  }
+]
