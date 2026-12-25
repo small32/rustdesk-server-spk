@@ -61,7 +61,7 @@ for arch in ${ARCHS}; do
     )
     chmod 0755 "${payload_dir}/bin/"*
 
-    tar -czf "${stage_dir}/package.tgz" -C "${payload_dir}" .
+    tar -czf "${stage_dir}/package.tgz" -C "${payload_dir}" bin
 
     cp "${ROOT}/synology/spk/scripts/"* "${stage_dir}/scripts/"
     chmod 0755 "${stage_dir}/scripts/"*
@@ -76,6 +76,8 @@ for arch in ${ARCHS}; do
     chmod 0644 "${stage_dir}/conf/privilege" "${stage_dir}/WIZARD_UIFILES/"*
 
     output="${DIST}/rustdesk-server-${arch}-${SPK_VERSION}.spk"
-    tar --format=ustar -cf "${output}" -C "${stage_dir}" .
+    tar --format=ustar -cf "${output}" -C "${stage_dir}" \
+        INFO package.tgz scripts conf WIZARD_UIFILES \
+        LICENSE PACKAGE_ICON.PNG PACKAGE_ICON_256.PNG
     echo "Built ${output}"
 done
