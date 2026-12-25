@@ -3,7 +3,7 @@
     "step_title": "RustDesk Server Configuration",
     "items": [
       {
-        "desc": "hbbs also listens on PORT-1 (NAT test) and PORT+2 (WebSocket); hbbr also listens on PORT+2. Open TCP 21115-21119 and UDP 21116 in the DSM firewall if you use the default ports."
+        "desc": "hbbs also listens on PORT-1 (NAT test) and PORT+2 (WebSocket); hbbr also listens on PORT+2. Web management UI listens on TCP 21120; its password is shown after install and stored in /var/packages/rustdesk-server/var/webui.token. Open TCP 21115-21120 and UDP 21116 in the DSM firewall if you use the default ports."
       },
       {
         "type": "textfield",

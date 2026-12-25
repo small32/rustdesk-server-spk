@@ -3,7 +3,7 @@
     "step_title": "RustDesk Server 安装配置",
     "items": [
       {
-        "desc": "hbbs 还会监听 PORT-1（NAT 测试）和 PORT+2（WebSocket），hbbr 还会监听 PORT+2。使用默认端口时请在 DSM 防火墙放行 TCP 21115-21119 与 UDP 21116。"
+        "desc": "hbbs 还会监听 PORT-1（NAT 测试）和 PORT+2（WebSocket），hbbr 还会监听 PORT+2。Web 管理界面监听 TCP 21120，安装完成页会显示管理密码，也可通过 /var/packages/rustdesk-server/var/webui.token 查看。使用默认端口时请在 DSM 防火墙放行 TCP 21115-21120 与 UDP 21116。"
       },
       {
         "type": "textfield",

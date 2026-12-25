@@ -30,7 +30,7 @@ bool_to_flag() {
 HBBS_PORT=$(port_or_default "${pkgwizard_hbbs_port:-}" 21116)
 HBBR_PORT=$(port_or_default "${pkgwizard_hbbr_port:-}" 21117)
 BIND="${pkgwizard_bind:-}"
-RELAY_SERVERS="${pkgwizard_relay:-}"
+DOMAIN="${pkgwizard_relay:-}"
 RUST_LOG="${pkgwizard_rust_log:-info}"
 ENCRYPTED_ONLY=$(bool_to_flag "${pkgwizard_encrypted_only:-false}" 1 0)
 ALWAYS_USE_RELAY=$(bool_to_flag "${pkgwizard_always_use_relay:-false}" Y N)
@@ -42,21 +42,33 @@ chmod 750 "${PKG_VAR}" "${PKG_VAR}/log" "${PKG_VAR}/run"
 if [ ! -f "${CONF}" ]; then
     cat > "${CONF}" <<EOF
 # RustDesk Server configuration (key=value, no quotes)
+DOMAIN=${DOMAIN}
 HBBS_PORT=${HBBS_PORT}
 HBBR_PORT=${HBBR_PORT}
 BIND=${BIND}
-RELAY_SERVERS=${RELAY_SERVERS}
 ENCRYPTED_ONLY=${ENCRYPTED_ONLY}
 KEY=
 ALWAYS_USE_RELAY=${ALWAYS_USE_RELAY}
 RUST_LOG=${RUST_LOG}
+WEBUI_PORT=21120
 EOF
     chown "${PKG_NAME}:${PKG_NAME}" "${CONF}"
     chmod 640 "${CONF}"
 fi
 
-if [ -n "${SYNOPKG_TEMP_LOGFILE:-}" ] && [ -f "${PKG_VAR}/id_ed25519.pub" ]; then
-    printf 'RustDesk public key: %s\n' "$(cat "${PKG_VAR}/id_ed25519.pub")" >> "${SYNOPKG_TEMP_LOGFILE}"
+TOKEN_FILE="${PKG_VAR}/webui.token"
+if [ ! -f "${TOKEN_FILE}" ]; then
+    head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > "${TOKEN_FILE}"
+    printf '\n' >> "${TOKEN_FILE}"
+    chown "${PKG_NAME}:${PKG_NAME}" "${TOKEN_FILE}"
+    chmod 600 "${TOKEN_FILE}"
+fi
+
+if [ -n "${SYNOPKG_TEMP_LOGFILE:-}" ]; then
+    printf 'RustDesk Server Web UI: http://<NAS_IP>:21120  password: %s\n' "$(cat "${TOKEN_FILE}")" >> "${SYNOPKG_TEMP_LOGFILE}"
+    if [ -f "${PKG_VAR}/id_ed25519.pub" ]; then
+        printf 'RustDesk public key: %s\n' "$(cat "${PKG_VAR}/id_ed25519.pub")" >> "${SYNOPKG_TEMP_LOGFILE}"
+    fi
 fi
 
 exit 0
