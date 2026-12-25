@@ -1,7 +1,7 @@
 #!/bin/sh
 set -u
 
-PKG_VAR="${PKG_VAR:-/var/packages/rustdesk-server/var}"
+PKG_VAR="${PKG_VAR:-${SYNOPKG_PKGVAR:-/var/packages/rustdesk-server/var}}"
 PKG_BIN="${PKG_BIN:-$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)}"
 CONF="${PKG_VAR}/rustdesk-server.conf"
 LOG_DIR="${PKG_VAR}/log"

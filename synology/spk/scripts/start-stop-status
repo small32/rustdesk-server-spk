@@ -2,7 +2,7 @@
 set -u
 
 PKG_NAME="${SYNOPKG_PKGNAME:-rustdesk-server}"
-PKG_VAR="/var/packages/${PKG_NAME}/var"
+PKG_VAR="${SYNOPKG_PKGVAR:-/var/packages/${PKG_NAME}/var}"
 PKG_BIN="${SYNOPKG_PKGDEST:-/var/packages/${PKG_NAME}/target}/bin"
 PID_FILE="${PKG_VAR}/run/rustdesk-server.pid"
 

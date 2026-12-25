@@ -2,11 +2,10 @@
 set -e
 
 PKG_NAME="${SYNOPKG_PKGNAME:-rustdesk-server}"
-PKG_VAR="/var/packages/${PKG_NAME}/var"
+PKG_VAR="${SYNOPKG_PKGVAR:-/var/packages/${PKG_NAME}/var}"
 CONF="${PKG_VAR}/rustdesk-server.conf"
 
 mkdir -p "${PKG_VAR}/log" "${PKG_VAR}/run"
-chown -R "${PKG_NAME}:${PKG_NAME}" "${PKG_VAR}"
 chmod 750 "${PKG_VAR}" "${PKG_VAR}/log" "${PKG_VAR}/run"
 
 if [ ! -f "${CONF}" ]; then
@@ -22,7 +21,6 @@ ALWAYS_USE_RELAY=N
 RUST_LOG=info
 WEBUI_PORT=21120
 EOF
-    chown "${PKG_NAME}:${PKG_NAME}" "${CONF}"
     chmod 640 "${CONF}"
 fi
 
@@ -30,7 +28,6 @@ TOKEN_FILE="${PKG_VAR}/webui.token"
 if [ ! -f "${TOKEN_FILE}" ]; then
     head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > "${TOKEN_FILE}"
     printf '\n' >> "${TOKEN_FILE}"
-    chown "${PKG_NAME}:${PKG_NAME}" "${TOKEN_FILE}"
     chmod 600 "${TOKEN_FILE}"
 fi
 
